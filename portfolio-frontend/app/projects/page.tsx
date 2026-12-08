@@ -1,6 +1,5 @@
 import Link from "next/link";
-
-export const dynamic = "force-dynamic";
+import { getApiUrl, getProjectImageUrl } from "@/lib/api";
 
 interface Project {
   id: number;
@@ -15,19 +14,40 @@ interface Project {
   is_featured: boolean;
 }
 
+interface ProjectCategory {
+  id: number;
+  name: string;
+}
+
 async function getProjects(category?: string): Promise<Project[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  const apiUrl = getApiUrl();
   try {
     const url = category
       ? `${apiUrl}/api/projects?category=${encodeURIComponent(category)}`
       : `${apiUrl}/api/projects`;
-    const res = await fetch(url, { cache: "no-store" });
+    const res = await fetch(url, { next: { revalidate: 60 } });
     if (!res.ok) {
       throw new Error("Failed to fetch projects");
     }
     return await res.json();
   } catch (error) {
     console.error("Error fetching projects:", error);
+    return [];
+  }
+}
+
+async function getProjectCategories(): Promise<ProjectCategory[]> {
+  const apiUrl = getApiUrl();
+  try {
+    const res = await fetch(`${apiUrl}/api/project-categories`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) {
+      throw new Error("Failed to fetch project categories");
+    }
+    return await res.json();
+  } catch (error) {
+    console.error("Error fetching project categories:", error);
     return [];
   }
 }
@@ -39,14 +59,17 @@ export default async function ProjectsPage({
 }) {
   const resolvedParams = await searchParams;
   const activeCategory = resolvedParams.category || "";
-  const projects = await getProjects(activeCategory);
+  const [projects, fetchedCategories] = await Promise.all([
+    getProjects(activeCategory),
+    getProjectCategories(),
+  ]);
 
   const categories = [
     { name: "Semua", value: "" },
-    { name: "Web Dev", value: "Web Development" },
-    { name: "UI/UX Design", value: "UI/UX Design" },
-    { name: "Cybersecurity", value: "Cybersecurity" },
-    { name: "Networking", value: "Networking" },
+    ...fetchedCategories.map((cat) => ({
+      name: cat.name,
+      value: cat.name,
+    })),
   ];
 
   return (
@@ -87,12 +110,24 @@ export default async function ProjectsPage({
         </div>
       ) : (
         <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project) => (
+          {projects.map((project) => {
+            const thumbnailUrl = getProjectImageUrl(project.image_url);
+            return (
             <div
               key={project.id}
               className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-zinc-700"
             >
               <div>
+                {thumbnailUrl && (
+                  <div className="-mx-6 -mt-6 mb-5 aspect-video overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbnailUrl}
+                      alt={project.title}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                )}
                 <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400">
                   {project.category}
                 </span>
@@ -134,7 +169,8 @@ export default async function ProjectsPage({
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

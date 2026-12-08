@@ -38,13 +38,16 @@ Menyimpan riwayat asisten praktikum, organisasi, dan magang.
 - `id` (Primary Key)
 - `name` (String) - *Contoh: Laravel, MikroTik, Figma*
 - `category` (Enum: Hard Skill, Soft Skill, Tools)
-- `icon_svg` (Text, Nullable) - *Untuk render ikon di Next.js*
+- `icon_svg` (Text, Nullable) - *Kode SVG opsional untuk render ikon langsung di Next.js*
+- `icon_file` (String, Nullable) - *File ikon (SVG, PNG, JPG, WEBP, GIF, ICO) di storage via upload atau drag & drop*
 
 ### D. Tabel `achievements` (Penghargaan & Sertifikasi)
 - `id` (Primary Key)
 - `title` (String)
 - `issuer` (String) - *Penyelenggara, misal: Telkom University*
 - `date_received` (Date)
+- `certificate_file` (String, Nullable) - *File sertifikat (gambar/PDF) di storage*
+- `credential_url` (String, Nullable) - *Tautan verifikasi atau bukti eksternal*
 
 ### E. Tabel `messages` (Pesan Masuk)
 Menyimpan pesan dari form kontak portofolio.
@@ -76,3 +79,14 @@ Next.js akan melakukan *fetch* data ke alamat ini. Pastikan *output* berupa form
 - `/projects` -> **Katalog Karya:** Menampilkan *grid* dari semua data di `/api/projects`.
 - `/projects/[slug]` -> **Detail Proyek:** Halaman dinamis untuk membahas satu proyek secara mendalam.
 - `/contact` -> **Hubungi Saya:** Berisi *form* yang menembak ke `POST /api/messages` dan tautan LinkedIn/GitHub.
+
+### Performa & Loading State
+- **Caching & Revalidasi (ISR):** Pemanggilan `fetch` API pada rute `/`, `/about`, `/projects`, dan `/projects/[slug]` menggunakan `next: { revalidate: 60 }` agar perpindahan halaman lebih cepat tanpa menembak API ulang di setiap klik.
+- **Skeleton Loading (`loading.tsx`):** Setiap rute utama (`/`, `/about`, `/projects`, `/projects/[slug]`) dilengkapi komponen `loading.tsx` berbasis Tailwind CSS (termasuk dukungan *dark mode*) sebagai indikator transisi halaman.
+
+---
+
+## 5. Manajemen Admin (Filament Admin Panel)
+
+- **Profil Akun Admin (`/admin/profile`):** Admin dapat memperbarui **nama**, **email**, dan **password** langsung dari Filament Admin Panel melalui halaman profil kustom (`App\Filament\Pages\Auth\EditProfile`).
+- **Validasi Keamanan & Notifikasi:** Dilengkapi verifikasi **Password Saat Ini** (`current_password`, wajib saat mengubah email atau password), **Konfirmasi Password Baru**, serta notifikasi sukses setelah perubahan disimpan.

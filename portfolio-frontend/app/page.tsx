@@ -1,6 +1,5 @@
 import Link from "next/link";
-
-export const dynamic = "force-dynamic";
+import { getApiUrl, getProjectImageUrl } from "@/lib/api";
 
 interface Project {
   id: number;
@@ -16,10 +15,10 @@ interface Project {
 }
 
 async function getFeaturedProjects(): Promise<Project[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  const apiUrl = getApiUrl();
   try {
     const res = await fetch(`${apiUrl}/api/projects?featured=true`, {
-      cache: "no-store",
+      next: { revalidate: 60 },
     });
     if (!res.ok) {
       throw new Error("Failed to fetch projects");
@@ -33,6 +32,7 @@ async function getFeaturedProjects(): Promise<Project[]> {
 
 export default async function Home() {
   const projects = await getFeaturedProjects();
+  const cvUrl = process.env.NEXT_PUBLIC_CV_URL || "/cv.pdf";
 
   return (
     <div className="flex flex-col gap-16 py-12 sm:py-20">
@@ -44,13 +44,25 @@ export default async function Home() {
         <p className="mt-6 text-lg leading-8 text-zinc-600 dark:text-zinc-400 sm:text-xl">
           Membangun aplikasi web performa tinggi yang skalabel, aman, dan indah secara visual dengan arsitektur modern Headless CMS.
         </p>
-        <div className="mt-10 flex items-center justify-center gap-x-6">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4 sm:gap-x-6">
           <Link
             href="/projects"
             className="rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-white dark:text-black dark:hover:bg-zinc-100"
           >
             Lihat Portofolio
           </Link>
+          <a
+            href={cvUrl}
+            download
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-6 py-3 text-sm font-semibold text-zinc-900 shadow-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
+          >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Unduh CV
+          </a>
           <Link
             href="/about"
             className="text-sm font-semibold leading-6 text-zinc-900 dark:text-white hover:underline"
@@ -80,11 +92,23 @@ export default async function Home() {
           </div>
         ) : (
           <div className="mt-8 grid gap-8 sm:grid-cols-2">
-            {projects.map((project) => (
+            {projects.map((project) => {
+              const thumbnailUrl = getProjectImageUrl(project.image_url);
+              return (
               <div
                 key={project.id}
                 className="group relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200/80 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-xl dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:shadow-2xl/40"
               >
+                {thumbnailUrl && (
+                  <div className="-mx-6 -mt-6 mb-5 aspect-video overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbnailUrl}
+                      alt={project.title}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                )}
                 <div className="flex-1">
                   <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400">
                     {project.category}
@@ -129,7 +153,8 @@ export default async function Home() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

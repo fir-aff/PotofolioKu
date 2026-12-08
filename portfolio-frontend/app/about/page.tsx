@@ -1,10 +1,11 @@
-export const dynamic = "force-dynamic";
+import { getApiUrl, getStorageUrl } from "@/lib/api";
 
 interface Skill {
   id: number;
   name: string;
   category: "Hard Skill" | "Soft Skill" | "Tools";
   icon_svg: string | null;
+  icon_file: string | null;
 }
 
 interface Experience {
@@ -14,28 +15,54 @@ interface Experience {
   start_date: string;
   end_date: string | null;
   description: string;
-  type: "Pekerjaan" | "Organisasi" | "Asisten Lab";
+  type: string;
+  type_color?: string;
 }
 
-async function getAboutData(): Promise<{ experiences: Experience[]; skills: Skill[] }> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const BADGE_COLOR_CLASSES: Record<string, string> = {
+  emerald: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400",
+  purple: "bg-purple-50 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400",
+  blue: "bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400",
+  amber: "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400",
+  rose: "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400",
+  indigo: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-400",
+  zinc: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+};
+
+interface Achievement {
+  id: number;
+  title: string;
+  issuer: string;
+  date_received: string;
+  certificate_file: string | null;
+  credential_url: string | null;
+}
+
+async function getAboutData(): Promise<{
+  experiences: Experience[];
+  skills: Skill[];
+  achievements: Achievement[];
+}> {
+  const apiUrl = getApiUrl();
   try {
-    const [expRes, skillRes] = await Promise.all([
-      fetch(`${apiUrl}/api/experiences`, { cache: "no-store" }),
-      fetch(`${apiUrl}/api/skills`, { cache: "no-store" }),
+    const [expRes, skillRes, achRes] = await Promise.all([
+      fetch(`${apiUrl}/api/experiences`, { next: { revalidate: 60 } }),
+      fetch(`${apiUrl}/api/skills`, { next: { revalidate: 60 } }),
+      fetch(`${apiUrl}/api/achievements`, { next: { revalidate: 60 } }),
     ]);
 
-    if (!expRes.ok || !skillRes.ok) {
+    if (!expRes.ok || !skillRes.ok || !achRes.ok) {
       throw new Error("Failed to fetch data");
     }
 
     return {
       experiences: await expRes.json(),
       skills: await skillRes.json(),
+      achievements: await achRes.json(),
     };
   } catch (error) {
     console.error("Error fetching about page data:", error);
-    return { experiences: [], skills: [] };
+    return { experiences: [], skills: [], achievements: [] };
   }
 }
 
@@ -45,7 +72,7 @@ function formatDate(dateStr: string): string {
 }
 
 export default async function AboutPage() {
-  const { experiences, skills } = await getAboutData();
+  const { experiences, skills, achievements } = await getAboutData();
 
   // Group skills by category
   const skillsByCategory = skills.reduce(
@@ -87,13 +114,15 @@ export default async function AboutPage() {
           ) : (
             <div className="relative border-l border-zinc-200 pl-6 dark:border-zinc-800 space-y-12">
               {experiences.map((exp) => {
-                // Determine color mapping for experience types
-                const badgeColor =
+                const fallbackColor =
                   exp.type === "Pekerjaan"
-                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400"
+                    ? "emerald"
                     : exp.type === "Asisten Lab"
-                    ? "bg-purple-50 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400"
-                    : "bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400";
+                    ? "purple"
+                    : "blue";
+                const badgeColor =
+                  BADGE_COLOR_CLASSES[exp.type_color ?? fallbackColor] ??
+                  BADGE_COLOR_CLASSES.blue;
 
                 return (
                   <div key={exp.id} className="relative">
@@ -150,7 +179,16 @@ export default async function AboutPage() {
                         key={skill.id}
                         className="flex items-center gap-3 rounded-2xl border border-zinc-200/60 bg-white p-3 shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900/35"
                       >
-                        {skill.icon_svg ? (
+                        {skill.icon_file ? (
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-50 dark:bg-zinc-800/50 p-2">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={getStorageUrl(skill.icon_file) ?? ""}
+                              alt={skill.name}
+                              className="h-full w-full object-contain"
+                            />
+                          </div>
+                        ) : skill.icon_svg ? (
                           <div
                             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-50 dark:bg-zinc-800/50 p-2"
                             dangerouslySetInnerHTML={{ __html: skill.icon_svg }}
@@ -172,6 +210,88 @@ export default async function AboutPage() {
           </div>
         </div>
       </div>
+
+      {/* Penghargaan & Sertifikasi */}
+      <section className="mt-16">
+        <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white mb-8 border-b border-zinc-200 pb-3 dark:border-zinc-800">
+          Penghargaan & Sertifikasi
+        </h2>
+
+        {achievements.length === 0 ? (
+          <p className="text-zinc-500 dark:text-zinc-400">
+            Belum ada penghargaan atau sertifikasi yang ditambahkan.
+          </p>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {achievements.map((achievement) => {
+              const fileUrl = getStorageUrl(achievement.certificate_file);
+              const isPdf = Boolean(
+                achievement.certificate_file?.toLowerCase().endsWith(".pdf")
+              );
+
+              return (
+                <div
+                  key={achievement.id}
+                  className="flex flex-col justify-between rounded-2xl border border-zinc-200/70 bg-white p-5 shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900/35"
+                >
+                  <div>
+                    <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950/30 dark:text-amber-400">
+                      {formatDate(achievement.date_received)}
+                    </span>
+                    <h3 className="mt-3 text-base font-bold text-zinc-900 dark:text-white">
+                      {achievement.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm font-medium text-indigo-600 dark:text-indigo-400">
+                      {achievement.issuer}
+                    </p>
+
+                    {fileUrl && !isPdf && (
+                      <a
+                        href={fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group mt-4 block overflow-hidden rounded-xl border border-zinc-200/70 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/40"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={fileUrl}
+                          alt={`Sertifikat ${achievement.title}`}
+                          className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                      </a>
+                    )}
+                  </div>
+
+                  {(fileUrl || achievement.credential_url) && (
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800/70">
+                      {fileUrl && (
+                        <a
+                          href={fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                        >
+                          {isPdf ? "Lihat Sertifikat (PDF)" : "Lihat Sertifikat"}
+                        </a>
+                      )}
+                      {achievement.credential_url && (
+                        <a
+                          href={achievement.credential_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-900/50"
+                        >
+                          Lihat Kredensial ↗
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

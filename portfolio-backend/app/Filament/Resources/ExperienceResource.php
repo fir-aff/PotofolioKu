@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ExperienceResource\Pages;
 use App\Filament\Resources\ExperienceResource\RelationManagers;
 use App\Models\Experience;
+use App\Models\ExperienceType;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -30,12 +31,35 @@ class ExperienceResource extends Resource
             ->schema([
             TextInput::make('title_role')->required(),
             TextInput::make('company_organization')->required(),
-            Select::make('type')
-                ->options([
-                    'Pekerjaan' => 'Pekerjaan',
-                    'Organisasi' => 'Organisasi',
-                    'Asisten Lab' => 'Asisten Lab',
-                ])->required(),
+            Select::make('experience_type_id')
+                ->label('Type')
+                ->relationship('experienceType', 'name')
+                ->searchable()
+                ->preload()
+                ->required()
+                ->createOptionForm([
+                    TextInput::make('name')
+                        ->label('Nama Tipe')
+                        ->required()
+                        ->unique('experience_types', 'name')
+                        ->maxLength(255),
+                    Select::make('color')
+                        ->label('Warna Badge')
+                        ->options(ExperienceType::COLOR_OPTIONS)
+                        ->default('blue')
+                        ->required(),
+                ])
+                ->editOptionForm([
+                    TextInput::make('name')
+                        ->label('Nama Tipe')
+                        ->required()
+                        ->unique('experience_types', 'name', ignoreRecord: true)
+                        ->maxLength(255),
+                    Select::make('color')
+                        ->label('Warna Badge')
+                        ->options(ExperienceType::COLOR_OPTIONS)
+                        ->required(),
+                ]),
             DatePicker::make('start_date')->required(),
             DatePicker::make('end_date')->label('End Date (Kosongkan jika masih berlangsung)'),
             Textarea::make('description')
@@ -50,7 +74,9 @@ class ExperienceResource extends Resource
             ->columns([
                 TextColumn::make('title_role')->searchable(),
                 TextColumn::make('company_organization')->searchable(),
-                TextColumn::make('type')->badge(),
+                TextColumn::make('experienceType.name')
+                    ->label('Type')
+                    ->badge(),
                 TextColumn::make('start_date')->date(),
             ])
             ->filters([

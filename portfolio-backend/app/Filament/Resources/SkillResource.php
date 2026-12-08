@@ -13,6 +13,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -39,10 +41,33 @@ class SkillResource extends Resource
                         'Tools' => 'Tools',
                     ])
                     ->required(),
-                Textarea::make('icon_svg')
-                    ->label('Icon (SVG Code)')
-                    ->rows(5)
-                    ->columnSpanFull(),
+                Section::make('Icon Skill')
+                    ->description('Upload file icon (drag & drop atau pilih file) atau tempel kode SVG secara langsung.')
+                    ->schema([
+                        FileUpload::make('icon_file')
+                            ->label('Upload / Drag & Drop File Icon')
+                            ->disk('public')
+                            ->directory('skills')
+                            ->acceptedFileTypes([
+                                'image/svg+xml',
+                                'image/png',
+                                'image/jpeg',
+                                'image/webp',
+                                'image/gif',
+                                'image/x-icon',
+                                'image/vnd.microsoft.icon',
+                            ])
+                            ->maxSize(2048)
+                            ->imagePreviewHeight('80')
+                            ->helperText('Mendukung SVG, PNG, JPG, WEBP, GIF, atau ICO (maks. 2MB).')
+                            ->columnSpanFull(),
+                        Textarea::make('icon_svg')
+                            ->label('Atau Paste Kode SVG')
+                            ->rows(5)
+                            ->placeholder('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">...</svg>')
+                            ->helperText('Opsional: tempel kode SVG langsung jika tidak mengupload file.')
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 

@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Project;
+use App\Models\Achievement;
 use App\Models\Experience;
+use App\Models\Message;
+use App\Models\Project;
+use App\Models\ProjectCategory;
 use App\Models\Skill;
 use Illuminate\Http\Request;
 
@@ -16,10 +19,14 @@ class PortfolioController extends Controller
      */
     public function projects(Request $request)
     {
-        $query = Project::query();
+        $query = Project::with('projectCategory');
 
         if ($request->has('category') && $request->query('category') !== '') {
-            $query->where('category', $request->query('category'));
+            $category = $request->query('category');
+            $query->where(function ($q) use ($category) {
+                $q->whereHas('projectCategory', fn ($catQuery) => $catQuery->where('name', $category))
+                  ->orWhere('category', $category);
+            });
         }
 
         if ($request->has('featured')) {
@@ -29,9 +36,20 @@ class PortfolioController extends Controller
 
         $projects = $query->orderBy('is_featured', 'desc')
                           ->orderBy('created_at', 'desc')
-                          ->get();
+                          ->get()
+                          ->map(fn (Project $project) => $this->formatProject($project));
 
         return response()->json($projects);
+    }
+
+    /**
+     * Display a listing of project categories.
+     */
+    public function projectCategories()
+    {
+        $categories = ProjectCategory::orderBy('id')->get(['id', 'name']);
+
+        return response()->json($categories);
     }
 
     /**
@@ -39,7 +57,7 @@ class PortfolioController extends Controller
      */
     public function projectDetail($slug)
     {
-        $project = Project::where('slug', $slug)->first();
+        $project = Project::with('projectCategory')->where('slug', $slug)->first();
 
         if (!$project) {
             return response()->json([
@@ -47,7 +65,25 @@ class PortfolioController extends Controller
             ], 404);
         }
 
-        return response()->json($project);
+        return response()->json($this->formatProject($project));
+    }
+
+    private function formatProject(Project $project): array
+    {
+        return [
+            'id' => $project->id,
+            'title' => $project->title,
+            'slug' => $project->slug,
+            'category' => $project->projectCategory?->name ?? $project->category ?? 'Lainnya',
+            'short_description' => $project->short_description,
+            'content' => $project->content,
+            'image_url' => $project->image_url,
+            'github_url' => $project->github_url,
+            'live_url' => $project->live_url,
+            'is_featured' => (bool) $project->is_featured,
+            'created_at' => $project->created_at,
+            'updated_at' => $project->updated_at,
+        ];
     }
 
     /**
@@ -55,9 +91,22 @@ class PortfolioController extends Controller
      */
     public function experiences()
     {
-        $experiences = Experience::orderBy('start_date', 'desc')
+        $experiences = Experience::with('experienceType')
+                                 ->orderBy('start_date', 'desc')
                                  ->orderBy('end_date', 'desc')
-                                 ->get();
+                                 ->get()
+                                 ->map(function (Experience $experience) {
+                                     return [
+                                         'id' => $experience->id,
+                                         'title_role' => $experience->title_role,
+                                         'company_organization' => $experience->company_organization,
+                                         'start_date' => $experience->start_date,
+                                         'end_date' => $experience->end_date,
+                                         'description' => $experience->description,
+                                         'type' => $experience->experienceType?->name ?? $experience->type ?? 'Lainnya',
+                                         'type_color' => $experience->experienceType?->color ?? 'blue',
+                                     ];
+                                 });
 
         return response()->json($experiences);
     }
@@ -72,5 +121,37 @@ class PortfolioController extends Controller
                        ->get();
 
         return response()->json($skills);
+    }
+
+    /**
+     * Display a listing of achievements ordered by newest first.
+     */
+    public function achievements()
+    {
+        $achievements = Achievement::orderBy('date_received', 'desc')->get();
+
+        return response()->json($achievements);
+    }
+
+    /**
+     * Store a new contact message.
+     */
+    public function storeMessage(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'message' => ['required', 'string', 'max:5000'],
+        ]);
+
+        $contactMessage = Message::create([
+            ...$validated,
+            'is_read' => false,
+        ]);
+
+        return response()->json([
+            'message' => 'Pesan berhasil dikirim!',
+            'data' => $contactMessage,
+        ], 201);
     }
 }

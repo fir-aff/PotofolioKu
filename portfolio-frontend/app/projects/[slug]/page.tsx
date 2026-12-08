@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-
-export const dynamic = "force-dynamic";
+import { getApiUrl, getProjectImageUrl } from "@/lib/api";
 
 interface Project {
   id: number;
@@ -17,10 +16,10 @@ interface Project {
 }
 
 async function getProjectDetail(slug: string): Promise<Project | null> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  const apiUrl = getApiUrl();
   try {
     const res = await fetch(`${apiUrl}/api/projects/${slug}`, {
-      cache: "no-store",
+      next: { revalidate: 60 },
     });
     if (!res.ok) {
       if (res.status === 404) return null;
@@ -44,6 +43,8 @@ export default async function ProjectDetailPage({
   if (!project) {
     notFound();
   }
+
+  const thumbnailUrl = getProjectImageUrl(project.image_url);
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 sm:py-16">
@@ -93,6 +94,18 @@ export default async function ProjectDetailPage({
           )}
         </div>
       </header>
+
+      {/* Thumbnail */}
+      {thumbnailUrl && (
+        <div className="mt-8 overflow-hidden rounded-3xl border border-zinc-200/80 bg-zinc-100 dark:border-zinc-800/80 dark:bg-zinc-900">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={thumbnailUrl}
+            alt={project.title}
+            className="w-full max-h-[460px] object-cover"
+          />
+        </div>
+      )}
 
       {/* Content */}
       <main className="prose prose-zinc max-w-none dark:prose-invert mt-8">

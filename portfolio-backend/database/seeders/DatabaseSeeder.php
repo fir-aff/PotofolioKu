@@ -64,7 +64,20 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 3. Seed Experiences
+        // 3. Seed Experience Types & Experiences
+        $pekerjaanType = \App\Models\ExperienceType::updateOrCreate(
+            ['name' => 'Pekerjaan'],
+            ['color' => 'emerald']
+        );
+        $asistenLabType = \App\Models\ExperienceType::updateOrCreate(
+            ['name' => 'Asisten Lab'],
+            ['color' => 'purple']
+        );
+        $organisasiType = \App\Models\ExperienceType::updateOrCreate(
+            ['name' => 'Organisasi'],
+            ['color' => 'blue']
+        );
+
         \App\Models\Experience::updateOrCreate(
             [
                 'title_role' => 'Senior Web Developer',
@@ -75,6 +88,7 @@ class DatabaseSeeder extends Seeder
                 'end_date' => null,
                 'description' => "Memimpin tim frontend mengembangkan 10+ proyek Next.js/Tailwind.\nMengintegrasikan CMS headless dan REST API.\nOptimalisasi performa Core Web Vitals hingga mencapai skor 95+.",
                 'type' => 'Pekerjaan',
+                'experience_type_id' => $pekerjaanType->id,
             ]
         );
 
@@ -88,6 +102,7 @@ class DatabaseSeeder extends Seeder
                 'end_date' => '2023-12-31',
                 'description' => "Mengajar praktikum kriptografi dan keamanan jaringan untuk 4 kelas.\nMenyusun modul praktikum serangan Web Application Vulnerabilities (SQL injection, XSS).\nMenilai tugas praktikum dan laporan akhir mahasiswa.",
                 'type' => 'Asisten Lab',
+                'experience_type_id' => $asistenLabType->id,
             ]
         );
 
@@ -101,6 +116,7 @@ class DatabaseSeeder extends Seeder
                 'end_date' => '2023-09-01',
                 'description' => "Memimpin organisasi kemahasiswaan beranggotakan 120 orang aktif.\nMengkoordinasikan program kerja pengabdian masyarakat (desa digital) dan kompetisi hacking nasional.\nMenghubungkan komunikasi antara mahasiswa dengan jajaran program studi.",
                 'type' => 'Organisasi',
+                'experience_type_id' => $organisasiType->id,
             ]
         );
 
@@ -142,6 +158,23 @@ class DatabaseSeeder extends Seeder
             [
                 'category' => 'Soft Skill',
                 'icon_svg' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-12 h-12 text-amber-500 fill-none stroke-current" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>',
+            ]
+        );
+
+        // 5. Seed Achievements
+        \App\Models\Achievement::updateOrCreate(
+            ['title' => 'Juara 1 Kompetisi Keamanan Siber Nasional'],
+            [
+                'issuer' => 'Kementerian Komunikasi dan Informatika',
+                'date_received' => '2024-08-17',
+            ]
+        );
+
+        \App\Models\Achievement::updateOrCreate(
+            ['title' => 'Best Capstone Project - Web Development'],
+            [
+                'issuer' => 'Universitas Telkom',
+                'date_received' => '2023-12-15',
             ]
         );
     }

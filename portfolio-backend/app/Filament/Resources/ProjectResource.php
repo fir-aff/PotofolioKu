@@ -40,14 +40,26 @@ class ProjectResource extends Resource
                 TextInput::make('slug')
                     ->required()
                     ->unique(ignoreRecord: true),
-                Select::make('category')
-                    ->options([
-                        'Web Development' => 'Web Development',
-                        'Cybersecurity' => 'Cybersecurity',
-                        'UI/UX Design' => 'UI/UX Design',
-                        'Networking' => 'Networking',
+                Select::make('project_category_id')
+                    ->label('Category')
+                    ->relationship('projectCategory', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->required()
+                    ->createOptionForm([
+                        TextInput::make('name')
+                            ->label('Nama Kategori')
+                            ->required()
+                            ->unique('project_categories', 'name')
+                            ->maxLength(255),
                     ])
-                    ->required(),
+                    ->editOptionForm([
+                        TextInput::make('name')
+                            ->label('Nama Kategori')
+                            ->required()
+                            ->unique('project_categories', 'name', ignoreRecord: true)
+                            ->maxLength(255),
+                    ]),
                 Toggle::make('is_featured')
                     ->label('Tampilkan di Halaman Depan?'),
                 Textarea::make('short_description')
@@ -70,7 +82,11 @@ class ProjectResource extends Resource
             ->columns([
                 ImageColumn::make('image_url')->label('Thumbnail'),
                 TextColumn::make('title')->searchable(),
-                TextColumn::make('category')->searchable(),
+                TextColumn::make('projectCategory.name')
+                    ->label('Category')
+                    ->badge()
+                    ->searchable()
+                    ->sortable(),
                 IconColumn::make('is_featured')->boolean(),
             ])
             ->filters([
