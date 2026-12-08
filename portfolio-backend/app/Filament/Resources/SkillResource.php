@@ -27,6 +27,10 @@ class SkillResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-wrench';
 
+    protected static ?string $navigationGroup = 'Portofolio';
+
+    protected static ?int $navigationSort = 3;
+
     public static function form(Form $form): Form
     {
         return $form

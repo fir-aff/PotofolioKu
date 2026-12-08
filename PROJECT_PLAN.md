@@ -1,7 +1,7 @@
 # 🏗️ Master Plan Portfolio (Headless CMS)
 
 ## 1. Arsitektur & Tech Stack
-- **Frontend (User View):** Next.js (App Router), Tailwind CSS
+- **Frontend (User View):** Next.js (App Router), Tailwind CSS, Framer Motion
 - **Backend (API) & Admin Panel:** Laravel, Filament PHP
 - **Database:** MySQL
 
@@ -57,13 +57,32 @@ Menyimpan pesan dari form kontak portofolio.
 - `message` (Text)
 - `is_read` (Boolean) - *Default: false*
 
+### F. Tabel `profile_settings` (Profil & Pengaturan Situs)
+Menyimpan data profil utama portofolio yang dikelola melalui Filament Admin Panel.
+- `id` (Primary Key)
+- `full_name` (String)
+- `brand_name` (String, Nullable) - *Nama brand di Navbar & Footer*
+- `role_title` (String) - *Jabatan/peran utama, misal: Senior Fullstack Developer*
+- `hero_headline` (String)
+- `hero_description` (Text)
+- `is_open_to_work` (Boolean) - *Default: true*
+- `open_to_work_text` (String) - *Default: "Open to Work"*
+- `specializations` (JSON/Array, Nullable) - *Daftar bidang spesialisasi*
+- `avatar_url` (String, Nullable) - *Foto profil portrait (PNG/WebP transparan, disk `public/profile`, rekomendasi 3:4 atau 4:5)*
+- `cv_url` (String, Nullable) - *File CV format `.pdf` (disk `public/cv`)*
+- `github_url` (String, Nullable)
+- `linkedin_url` (String, Nullable)
+- `email` (String, Nullable)
+
 ---
 
 ## 3. Desain API (Laravel Endpoints)
 
 Next.js akan melakukan *fetch* data ke alamat ini. Pastikan *output* berupa format JSON.
 
+- `GET /api/profile` -> Mengembalikan data profil utama dan pengaturan situs (`profile_settings`).
 - `GET /api/projects` -> Menampilkan semua proyek (bisa difilter berdasarkan kategori).
+- `GET /api/project-categories` -> Menampilkan daftar kategori proyek.
 - `GET /api/projects/{slug}` -> Menampilkan detail satu proyek secara spesifik.
 - `GET /api/experiences` -> Menampilkan riwayat pengalaman, diurutkan dari yang terbaru.
 - `GET /api/skills` -> Menampilkan daftar keahlian.
@@ -74,11 +93,17 @@ Next.js akan melakukan *fetch* data ke alamat ini. Pastikan *output* berupa form
 
 ## 4. Struktur Halaman Frontend (Next.js Routing)
 
-- `/` -> **Hero Section & Highlight:** Menampilkan sapaan, perkenalan singkat, beberapa `projects` yang memiliki status `is_featured`, dan *call-to-action* (Unduh CV).
-- `/about` -> **Tentang Saya:** Mengambil data dari endpoint `/api/experiences` dan `/api/skills` serta `/api/achievements`.
-- `/projects` -> **Katalog Karya:** Menampilkan *grid* dari semua data di `/api/projects`.
-- `/projects/[slug]` -> **Detail Proyek:** Halaman dinamis untuk membahas satu proyek secara mendalam.
-- `/contact` -> **Hubungi Saya:** Berisi *form* yang menembak ke `POST /api/messages` dan tautan LinkedIn/GitHub.
+- `/` -> **Single-Page Portfolio (Tema Bento Modern + Framer Motion):**
+  - `#home` -> **Hero Bento Grid:** Kartu Intro Utama (`role_title`, `full_name`, `hero_headline`, `hero_description`, CTA **Lihat Proyek**, **Unduh CV** dari `cv_url`, dan **Diskusi Proyek**), **Kartu Foto Profil Khusus** (`avatar_url` *bottom-aligned* dengan *radial gradient glow* dan badge `is_open_to_work`), kartu **Fokus & Spesialisasi**, kartu **Jejaring & Kontak Cepat**, serta kartu **Ringkasan Portofolio**.
+  - `#skills` -> **Keahlian & Perangkat:** Data dari `GET /api/skills` (`icon_file` & `icon_svg`) dengan filter kategori interaktif (`layoutId`).
+  - `#projects` -> **Katalog Karya & Proyek:** Data dari `GET /api/projects` & `GET /api/project-categories` dengan filter kategori (`Semua`, `Web Development`, `Cybersecurity`, `UI/UX Design`, `Networking`), badge `Featured`, thumbnail zoom, serta tautan ke detail, GitHub, dan Live URL.
+  - `#experience` -> **Pengalaman & Sertifikasi:** Timeline vertikal untuk `GET /api/experiences` dan grid kartu untuk `GET /api/achievements` (sertifikat & kredensial).
+  - `#contact` -> **Formulir Kontak:** Mengirim pesan ke `POST /api/messages` dengan validasi, loading state, dan notifikasi sukses/gagal.
+- `/projects/[slug]` -> **Detail Proyek:** Halaman dinamis bertema Bento Modern untuk membahas satu proyek secara mendalam, dengan tombol kembali ke `/#projects`.
+
+### Navigasi & Animasi Interaktif
+- **Dynamic Island Navbar:** Saat di posisi atas tampil penuh selebar layar; saat di-scroll (`scrollY > 48`) beranimasi mengambang menjadi kapsul Dynamic Island di tengah atas dengan *scroll-spy* (`IntersectionObserver`) dan sliding active pill (`layoutId`), serta tetap berfungsi baik dari `/projects/[slug]`.
+- **Scroll Progress & GPU Motion:** Dilengkapi `ScrollProgressBar` di bagian atas layar, *staggered entrance* pada Hero Bento, `whileInView` reveal, serta efek *spotlight* hover berbasis koordinat kursor.
 
 ### Performa & Loading State
 - **Caching & Revalidasi (ISR):** Pemanggilan `fetch` API pada rute `/`, `/about`, `/projects`, dan `/projects/[slug]` menggunakan `next: { revalidate: 60 }` agar perpindahan halaman lebih cepat tanpa menembak API ulang di setiap klik.
@@ -90,3 +115,4 @@ Next.js akan melakukan *fetch* data ke alamat ini. Pastikan *output* berupa form
 
 - **Profil Akun Admin (`/admin/profile`):** Admin dapat memperbarui **nama**, **email**, dan **password** langsung dari Filament Admin Panel melalui halaman profil kustom (`App\Filament\Pages\Auth\EditProfile`).
 - **Validasi Keamanan & Notifikasi:** Dilengkapi verifikasi **Password Saat Ini** (`current_password`, wajib saat mengubah email atau password), **Konfirmasi Password Baru**, serta notifikasi sukses setelah perubahan disimpan.
+- **Profile & Site Settings (`ProfileSettingResource`):** Admin dapat mengelola profil publik portofolio (nama, brand, role, headline/deskripsi hero, status *Open to Work*, spesialisasi, upload foto profil ke `public/profile`, upload CV `.pdf` ke `public/cv`, serta tautan GitHub, LinkedIn, dan Email) yang langsung mengarah ke edit record utama.

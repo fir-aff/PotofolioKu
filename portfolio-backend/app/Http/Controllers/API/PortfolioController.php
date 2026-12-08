@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Achievement;
 use App\Models\Experience;
 use App\Models\Message;
+use App\Models\ProfileSetting;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\Skill;
@@ -131,6 +132,37 @@ class PortfolioController extends Controller
         $achievements = Achievement::orderBy('date_received', 'desc')->get();
 
         return response()->json($achievements);
+    }
+
+    /**
+     * Display the primary profile / site settings.
+     */
+    public function profile()
+    {
+        $profile = ProfileSetting::query()->first();
+
+        if (! $profile) {
+            return response()->json([
+                'message' => 'Profile settings not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'id' => $profile->id,
+            'full_name' => $profile->full_name,
+            'brand_name' => $profile->brand_name,
+            'role_title' => $profile->role_title,
+            'hero_headline' => $profile->hero_headline,
+            'hero_description' => $profile->hero_description,
+            'is_open_to_work' => (bool) $profile->is_open_to_work,
+            'open_to_work_text' => $profile->open_to_work_text,
+            'specializations' => $profile->specializations ?? [],
+            'avatar_url' => $profile->avatar_url,
+            'cv_url' => $profile->cv_url,
+            'github_url' => $profile->github_url,
+            'linkedin_url' => $profile->linkedin_url,
+            'email' => $profile->email,
+        ]);
     }
 
     /**
