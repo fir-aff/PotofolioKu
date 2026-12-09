@@ -1,5 +1,7 @@
+import type { PortableTextBlock } from "@portabletext/types";
+
 export interface ProfileSetting {
-  id: number;
+  id: string | number;
   full_name: string;
   brand_name: string | null;
   role_title: string;
@@ -20,15 +22,15 @@ export interface ProfileSetting {
 }
 
 export interface Project {
-  id: number;
+  id: string | number;
   title: string;
   title_en?: string | null;
   slug: string;
   category: string;
   short_description: string;
   short_description_en?: string | null;
-  content: string;
-  content_en?: string | null;
+  content: PortableTextBlock[] | string | null;
+  content_en?: PortableTextBlock[] | string | null;
   image_url: string | null;
   github_url: string | null;
   live_url: string | null;
@@ -36,12 +38,13 @@ export interface Project {
 }
 
 export interface ProjectCategory {
-  id: number;
+  id: string | number;
   name: string;
+  slug?: string;
 }
 
 export interface Skill {
-  id: number;
+  id: string | number;
   name: string;
   category: "Hard Skill" | "Soft Skill" | "Tools" | string;
   icon_svg: string | null;
@@ -49,7 +52,7 @@ export interface Skill {
 }
 
 export interface Experience {
-  id: number;
+  id: string | number;
   title_role: string;
   title_role_en?: string | null;
   company_organization: string;
@@ -62,7 +65,7 @@ export interface Experience {
 }
 
 export interface Achievement {
-  id: number;
+  id: string | number;
   title: string;
   title_en?: string | null;
   issuer: string;

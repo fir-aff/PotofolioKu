@@ -2,7 +2,6 @@
 
 import { FormEvent, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { getApiUrl } from "@/lib/api";
 import { BentoCard, SectionHeader } from "@/components/bento/MotionPrimitives";
 
 interface ContactSectionProps {
@@ -49,7 +48,7 @@ export default function ContactSection({
     setFeedback("");
 
     try {
-      const res = await fetch(`${getApiUrl()}/api/messages`, {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { getApiUrl } from "@/lib/api";
 import { BentoCard } from "@/components/bento/MotionPrimitives";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -46,7 +45,7 @@ export default function QuickContactCard() {
     setFeedback("");
 
     try {
-      const res = await fetch(`${getApiUrl()}/api/messages`, {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

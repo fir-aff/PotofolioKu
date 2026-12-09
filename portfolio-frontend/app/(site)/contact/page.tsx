@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { getApiUrl } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export default function ContactPage() {
@@ -18,7 +17,7 @@ export default function ContactPage() {
     setFeedback("");
 
     try {
-      const res = await fetch(`${getApiUrl()}/api/messages`, {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
