@@ -96,6 +96,29 @@ class ProfileSettingResource extends Resource
                             ->columnSpanFull(),
                     ]),
 
+                Section::make('Bahasa Inggris (Opsional)')
+                    ->description('Opsional: isi jika ingin menampilkan versi Bahasa Inggris. Jika dikosongkan, frontend otomatis fallback ke teks utama.')
+                    ->columns(2)
+                    ->collapsible()
+                    ->schema([
+                        TextInput::make('role_title_en')
+                            ->label('Role / Jabatan (EN)')
+                            ->placeholder('Senior Fullstack Developer')
+                            ->maxLength(255),
+                        TextInput::make('open_to_work_text_en')
+                            ->label('Teks Badge Status (EN)')
+                            ->placeholder('Open to Work')
+                            ->maxLength(100),
+                        TextInput::make('hero_headline_en')
+                            ->label('Headline Hero (EN)')
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                        Textarea::make('hero_description_en')
+                            ->label('Deskripsi Hero (EN)')
+                            ->rows(4)
+                            ->columnSpanFull(),
+                    ]),
+
                 Section::make('Foto Profil & CV')
                     ->description('Upload foto portrait berlatar transparan (PNG/WebP) dan file CV dalam format PDF.')
                     ->columns(2)

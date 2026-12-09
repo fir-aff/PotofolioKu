@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #fafafa;
@@ -12,11 +13,9 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #09090b;
-    --foreground: #fafafa;
-  }
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
 }
 
 html {
@@ -37,10 +36,30 @@ body {
     linear-gradient(to bottom, rgba(113, 113, 122, 0.08) 1px, transparent 1px);
 }
 
-@media (prefers-color-scheme: dark) {
-  .bento-grid-bg {
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+.dark .bento-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+@keyframes bento-marquee {
+  0% {
+    transform: translateX(0%);
   }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-bento-marquee {
+  animation: bento-marquee 28s linear infinite;
+}
+
+.animate-bento-marquee-reverse {
+  animation: bento-marquee 32s linear infinite reverse;
+}
+
+.group\/marquee:hover .animate-bento-marquee,
+.group\/marquee:hover .animate-bento-marquee-reverse {
+  animation-play-state: paused;
 }

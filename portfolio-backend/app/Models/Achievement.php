@@ -6,5 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Achievement extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'title',
+        'title_en',
+        'issuer',
+        'issuer_en',
+        'date_received',
+        'certificate_file',
+        'credential_url',
+    ];
 }

@@ -10,6 +10,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\RichEditor;
@@ -77,6 +78,20 @@ class ProjectResource extends Resource
                     ->directory('projects'),
                 TextInput::make('github_url')->url(),
                 TextInput::make('live_url')->url(),
+                Section::make('Bahasa Inggris (Opsional)')
+                    ->description('Opsional: isi jika ingin menampilkan versi Bahasa Inggris. Jika dikosongkan, frontend otomatis fallback ke teks utama.')
+                    ->collapsible()
+                    ->schema([
+                        TextInput::make('title_en')
+                            ->label('Judul Project (EN)')
+                            ->maxLength(255),
+                        Textarea::make('short_description_en')
+                            ->label('Deskripsi Singkat (EN)')
+                            ->columnSpanFull(),
+                        RichEditor::make('content_en')
+                            ->label('Konten Detail (EN)')
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 

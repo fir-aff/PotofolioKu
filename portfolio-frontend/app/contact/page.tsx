@@ -2,8 +2,10 @@
 
 import { FormEvent, useState } from "react";
 import { getApiUrl } from "@/lib/api";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function ContactPage() {
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -34,12 +36,12 @@ export default function ContactPage() {
         throw new Error(
           (typeof firstError === "string" && firstError) ||
             data?.message ||
-            "Gagal mengirim pesan. Silakan coba lagi."
+            t.contactPage.errFailed
         );
       }
 
       setStatus("success");
-      setFeedback(data?.message || "Pesan berhasil dikirim! Terima kasih telah menghubungi saya.");
+      setFeedback(data?.message || t.contactPage.successDefault);
       setName("");
       setEmail("");
       setMessage("");
@@ -48,7 +50,7 @@ export default function ContactPage() {
       setFeedback(
         error instanceof Error
           ? error.message
-          : "Terjadi kesalahan saat mengirim pesan."
+          : t.contactPage.errGeneric
       );
     }
   }
@@ -57,10 +59,10 @@ export default function ContactPage() {
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 sm:py-16">
       <div className="text-center sm:text-left">
         <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
-          Hubungi Saya
+          {t.contactPage.title}
         </h1>
         <p className="mt-4 text-base leading-8 text-zinc-600 dark:text-zinc-400 max-w-2xl">
-          Punya pertanyaan, tawaran kolaborasi, atau proyek menarik? Kirimkan pesan melalui formulir di bawah ini atau terhubung melalui tautan sosial media.
+          {t.contactPage.subtitle}
         </p>
       </div>
 
@@ -68,14 +70,14 @@ export default function ContactPage() {
         {/* Contact Form */}
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-3 space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900/40"
+          className="lg:col-span-3 space-y-6 rounded-3xl border border-zinc-200/80 bg-white/80 p-6 sm:p-8 shadow-sm backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-900/55"
         >
           <div>
             <label
               htmlFor="name"
               className="block text-sm font-medium text-zinc-900 dark:text-zinc-200"
             >
-              Nama Lengkap
+              {t.contactPage.nameLabel}
             </label>
             <input
               id="name"
@@ -84,7 +86,7 @@ export default function ContactPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Masukkan nama Anda"
+              placeholder={t.contactPage.namePlaceholder}
               className="mt-2 block w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
             />
           </div>
@@ -94,7 +96,7 @@ export default function ContactPage() {
               htmlFor="email"
               className="block text-sm font-medium text-zinc-900 dark:text-zinc-200"
             >
-              Alamat Email
+              {t.contactPage.emailLabel}
             </label>
             <input
               id="email"
@@ -103,7 +105,7 @@ export default function ContactPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@email.com"
+              placeholder={t.contactPage.emailPlaceholder}
               className="mt-2 block w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
             />
           </div>
@@ -113,7 +115,7 @@ export default function ContactPage() {
               htmlFor="message"
               className="block text-sm font-medium text-zinc-900 dark:text-zinc-200"
             >
-              Pesan
+              {t.contactPage.messageLabel}
             </label>
             <textarea
               id="message"
@@ -122,7 +124,7 @@ export default function ContactPage() {
               required
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Ceritakan tentang proyek atau hal yang ingin didiskusikan..."
+              placeholder={t.contactPage.messagePlaceholder}
               className="mt-2 block w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
             />
           </div>
@@ -144,18 +146,18 @@ export default function ContactPage() {
             disabled={status === "submitting"}
             className="inline-flex w-full items-center justify-center rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-zinc-100"
           >
-            {status === "submitting" ? "Mengirim..." : "Kirim Pesan"}
+            {status === "submitting" ? t.contactPage.submitting : t.contactPage.submit}
           </button>
         </form>
 
         {/* Social Links */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900/40">
+          <div className="rounded-3xl border border-zinc-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-900/55">
             <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
-              Tautan Lainnya
+              {t.contactPage.otherLinksTitle}
             </h2>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-              Anda juga dapat terhubung langsung melalui profil profesional saya:
+              {t.contactPage.otherLinksDesc}
             </p>
 
             <div className="mt-6 space-y-3">

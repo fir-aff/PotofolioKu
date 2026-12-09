@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -10,14 +10,8 @@ import {
   useScroll,
 } from "framer-motion";
 import { ScrollProgressBar } from "@/components/bento/MotionPrimitives";
-
-const NAVIGATION = [
-  { name: "Home", id: "home", href: "/#home" },
-  { name: "Skills", id: "skills", href: "/#skills" },
-  { name: "Projects", id: "projects", href: "/#projects" },
-  { name: "Experience", id: "experience", href: "/#experience" },
-  { name: "Contact", id: "contact", href: "/#contact" },
-] as const;
+import { useTheme } from "@/components/ThemeProvider";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const ISLAND_SPRING = {
   type: "spring" as const,
@@ -30,13 +24,119 @@ interface NavbarProps {
   brandName?: string | null;
 }
 
+function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
+  const { theme, toggleTheme, mounted } = useTheme();
+  const { t } = useLanguage();
+  const isDark = mounted ? theme === "dark" : false;
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={isDark ? t.nav.toggleToLight : t.nav.toggleToDark}
+      title={isDark ? t.nav.toggleToLight : t.nav.toggleToDark}
+      className={`relative inline-flex items-center justify-center rounded-full border border-zinc-200/80 bg-white/80 text-zinc-700 transition-colors hover:border-indigo-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-indigo-500/40 dark:hover:bg-zinc-800 dark:hover:text-white ${
+        compact ? "h-8 w-8" : "h-8 w-8 sm:h-9 sm:w-9"
+      }`}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {isDark ? (
+          <motion.svg
+            key="sun"
+            initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="h-4 w-4 text-amber-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth="2"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+            />
+          </motion.svg>
+        ) : (
+          <motion.svg
+            key="moon"
+            initial={{ opacity: 0, rotate: 45, scale: 0.7 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, rotate: -45, scale: 0.7 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="h-4 w-4 text-indigo-600"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth="2"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
+            />
+          </motion.svg>
+        )}
+      </AnimatePresence>
+    </button>
+  );
+}
+
+function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+  const { lang, setLang, t } = useLanguage();
+
+  return (
+    <div
+      role="group"
+      aria-label={t.nav.switchLanguage}
+      className={`inline-flex items-center rounded-full border border-zinc-200/80 bg-zinc-100/80 p-0.5 dark:border-zinc-800 dark:bg-zinc-900/80 ${
+        compact ? "text-[10px]" : "text-[11px]"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => setLang("id")}
+        className={`rounded-full px-2 py-1 font-bold transition-colors ${
+          lang === "id"
+            ? "bg-zinc-900 text-white shadow-2xs dark:bg-white dark:text-zinc-950"
+            : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+        }`}
+      >
+        ID
+      </button>
+      <button
+        type="button"
+        onClick={() => setLang("en")}
+        className={`rounded-full px-2 py-1 font-bold transition-colors ${
+          lang === "en"
+            ? "bg-zinc-900 text-white shadow-2xs dark:bg-white dark:text-zinc-950"
+            : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+        }`}
+      >
+        EN
+      </button>
+    </div>
+  );
+}
+
 export default function Navbar({ brandName }: NavbarProps) {
   const displayBrand = brandName?.trim() || "Portfolio.CMS";
   const brandInitial = displayBrand.slice(0, 1).toUpperCase() + ".";
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>("home");
+  const { t } = useLanguage();
+
+  const navigation = [
+    { name: t.nav.home, id: "home", href: "/" },
+    { name: t.nav.projects, id: "projects", href: "/projects" },
+    { name: t.nav.about, id: "about", href: "/about" },
+    { name: t.nav.contact, id: "contact", href: "/contact" },
+  ] as const;
 
   const { scrollY } = useScroll();
 
@@ -47,51 +147,15 @@ export default function Navbar({ brandName }: NavbarProps) {
     }
   });
 
-  const isHomePage = pathname === "/";
-  const isProjectsRoute = pathname.startsWith("/projects");
-
-  useEffect(() => {
-    if (!isHomePage) return;
-
-    const sectionIds = NAVIGATION.map((item) => item.id);
-
-    const handleIntersect = (entries: IntersectionObserverEntry[]) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      }
-    };
-
-    const observer = new IntersectionObserver(handleIntersect, {
-      rootMargin: "-35% 0px -55% 0px",
-      threshold: 0,
-    });
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        observer.observe(el);
-      }
-    });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [isHomePage]);
-
-  function getIsActive(itemId: string): boolean {
-    if (isProjectsRoute) {
-      return itemId === "projects";
+  function getIsActive(href: string): boolean {
+    if (href === "/") {
+      return pathname === "/";
     }
-    if (isHomePage) {
-      return activeSection === itemId;
-    }
-    return false;
+    return pathname.startsWith(href);
   }
 
   const activeLabel =
-    NAVIGATION.find((item) => getIsActive(item.id))?.name ?? "Menu";
+    navigation.find((item) => getIsActive(item.href))?.name ?? t.nav.menu;
 
   return (
     <>
@@ -114,8 +178,7 @@ export default function Navbar({ brandName }: NavbarProps) {
           >
             {/* Brand Logo */}
             <Link
-              href="/#home"
-              onClick={() => isHomePage && setActiveSection("home")}
+              href="/"
               className="group flex shrink-0 items-center gap-2.5"
             >
               <span
@@ -148,15 +211,12 @@ export default function Navbar({ brandName }: NavbarProps) {
                   : "border border-zinc-200/70 bg-zinc-100/70 p-1 dark:border-zinc-800/80 dark:bg-zinc-900/70"
               }`}
             >
-              {NAVIGATION.map((item) => {
-                const isActive = getIsActive(item.id);
+              {navigation.map((item) => {
+                const isActive = getIsActive(item.href);
                 return (
                   <Link
                     key={item.id}
                     href={item.href}
-                    onClick={() => {
-                      if (isHomePage) setActiveSection(item.id);
-                    }}
                     className={`relative whitespace-nowrap rounded-full font-medium transition-colors duration-200 ${
                       isScrolled ? "px-3 py-1 text-xs" : "px-4 py-1.5 text-sm"
                     } ${
@@ -178,11 +238,12 @@ export default function Navbar({ brandName }: NavbarProps) {
               })}
             </div>
 
-            {/* Quick CTA on Desktop */}
-            <div className="hidden md:flex shrink-0 items-center">
+            {/* Desktop Controls: Language, Theme & CTA */}
+            <div className="hidden md:flex shrink-0 items-center gap-2">
+              <LanguageSwitcher compact={isScrolled} />
+              <ThemeToggleButton compact={isScrolled} />
               <Link
-                href="/#contact"
-                onClick={() => isHomePage && setActiveSection("contact")}
+                href="/contact"
                 className={`inline-flex items-center gap-2 rounded-full border font-semibold transition ${
                   isScrolled
                     ? "border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
@@ -190,17 +251,19 @@ export default function Navbar({ brandName }: NavbarProps) {
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                {isScrolled ? "Available" : "Hire Me"}
+                {isScrolled ? t.nav.available : t.nav.hireMe}
               </Link>
             </div>
 
             {/* Mobile Controls */}
-            <div className="flex items-center gap-2 md:hidden">
+            <div className="flex items-center gap-1.5 md:hidden">
               {isScrolled && (
                 <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                   {activeLabel}
                 </span>
               )}
+              <LanguageSwitcher compact />
+              <ThemeToggleButton compact />
               <button
                 onClick={() => setIsOpen((prev) => !prev)}
                 type="button"
@@ -210,7 +273,7 @@ export default function Navbar({ brandName }: NavbarProps) {
                 aria-controls="mobile-menu"
                 aria-expanded={isOpen}
               >
-                <span className="sr-only">Open main menu</span>
+                <span className="sr-only">{t.nav.openMenu}</span>
                 {isOpen ? (
                   <svg
                     className="h-4 w-4"
@@ -258,16 +321,13 @@ export default function Navbar({ brandName }: NavbarProps) {
                 }`}
               >
                 <div className="space-y-1">
-                  {NAVIGATION.map((item) => {
-                    const isActive = getIsActive(item.id);
+                  {navigation.map((item) => {
+                    const isActive = getIsActive(item.href);
                     return (
                       <Link
                         key={item.id}
                         href={item.href}
-                        onClick={() => {
-                          if (isHomePage) setActiveSection(item.id);
-                          setIsOpen(false);
-                        }}
+                        onClick={() => setIsOpen(false)}
                         className={`block rounded-2xl px-4 py-2.5 text-sm font-medium transition-colors ${
                           isActive
                             ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950"

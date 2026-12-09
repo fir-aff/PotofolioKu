@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface FooterProps {
   brandName?: string | null;
@@ -13,6 +16,7 @@ export default function Footer({
 }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const displayBrand = brandName?.trim() || "Portfolio.CMS";
+  const { t } = useLanguage();
 
   return (
     <footer className="mt-auto border-t border-zinc-200/60 bg-white/60 py-10 backdrop-blur-md dark:border-zinc-800/60 dark:bg-zinc-950/60">
@@ -22,18 +26,23 @@ export default function Footer({
             {displayBrand}
           </span>
           <span>&middot;</span>
-          <span>&copy; {currentYear} All rights reserved.</span>
+          <span>
+            &copy; {currentYear} {t.footer.rightsReserved}
+          </span>
         </div>
 
         <div className="flex items-center gap-5 text-sm text-zinc-500 dark:text-zinc-400">
-          <Link href="/#home" className="transition hover:text-zinc-900 dark:hover:text-white">
-            Home
+          <Link href="/" className="transition hover:text-zinc-900 dark:hover:text-white">
+            {t.nav.home}
           </Link>
-          <Link href="/#projects" className="transition hover:text-zinc-900 dark:hover:text-white">
-            Projects
+          <Link href="/projects" className="transition hover:text-zinc-900 dark:hover:text-white">
+            {t.nav.projects}
           </Link>
-          <Link href="/#contact" className="transition hover:text-zinc-900 dark:hover:text-white">
-            Contact
+          <Link href="/about" className="transition hover:text-zinc-900 dark:hover:text-white">
+            {t.nav.about}
+          </Link>
+          <Link href="/contact" className="transition hover:text-zinc-900 dark:hover:text-white">
+            {t.nav.contact}
           </Link>
           <a
             href={githubUrl || "https://github.com"}

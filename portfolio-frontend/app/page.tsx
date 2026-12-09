@@ -4,14 +4,9 @@ import type {
   Experience,
   ProfileSetting,
   Project,
-  ProjectCategory,
   Skill,
 } from "@/lib/types";
-import HeroBentoSection from "@/components/sections/HeroBentoSection";
-import SkillsSection from "@/components/sections/SkillsSection";
-import ProjectsSection from "@/components/sections/ProjectsSection";
-import ExperienceSection from "@/components/sections/ExperienceSection";
-import ContactSection from "@/components/sections/ContactSection";
+import FullBentoHome from "@/components/bento/FullBentoHome";
 
 async function fetchJsonArray<T>(endpoint: string): Promise<T[]> {
   const apiUrl = getApiUrl();
@@ -44,12 +39,11 @@ async function fetchProfile(): Promise<ProfileSetting | null> {
 }
 
 export default async function Home() {
-  const [profile, skills, projects, categories, experiences, achievements] =
+  const [profile, skills, projects, experiences, achievements] =
     await Promise.all([
       fetchProfile(),
       fetchJsonArray<Skill>("/api/skills"),
       fetchJsonArray<Project>("/api/projects"),
-      fetchJsonArray<ProjectCategory>("/api/project-categories"),
       fetchJsonArray<Experience>("/api/experiences"),
       fetchJsonArray<Achievement>("/api/achievements"),
     ]);
@@ -57,25 +51,13 @@ export default async function Home() {
   const fallbackCvUrl = process.env.NEXT_PUBLIC_CV_URL || "/cv.pdf";
 
   return (
-    <div className="flex flex-col">
-      <HeroBentoSection
-        profile={profile}
-        fallbackCvUrl={fallbackCvUrl}
-        projectCount={projects.length}
-        skillCount={skills.length}
-        experienceCount={experiences.length}
-        achievementCount={achievements.length}
-      />
-      <SkillsSection skills={skills} />
-      <ProjectsSection projects={projects} categories={categories} />
-      <ExperienceSection
-        experiences={experiences}
-        achievements={achievements}
-      />
-      <ContactSection
-        githubUrl={profile?.github_url}
-        linkedinUrl={profile?.linkedin_url}
-      />
-    </div>
+    <FullBentoHome
+      profile={profile}
+      skills={skills}
+      projects={projects}
+      experiences={experiences}
+      achievements={achievements}
+      fallbackCvUrl={fallbackCvUrl}
+    />
   );
 }
