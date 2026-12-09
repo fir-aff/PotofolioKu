@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Achievement;
 use App\Models\Experience;
 use App\Models\Message;
+use App\Models\ProfileSetting;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\Skill;
@@ -73,10 +74,13 @@ class PortfolioController extends Controller
         return [
             'id' => $project->id,
             'title' => $project->title,
+            'title_en' => $project->title_en,
             'slug' => $project->slug,
             'category' => $project->projectCategory?->name ?? $project->category ?? 'Lainnya',
             'short_description' => $project->short_description,
+            'short_description_en' => $project->short_description_en,
             'content' => $project->content,
+            'content_en' => $project->content_en,
             'image_url' => $project->image_url,
             'github_url' => $project->github_url,
             'live_url' => $project->live_url,
@@ -99,10 +103,12 @@ class PortfolioController extends Controller
                                      return [
                                          'id' => $experience->id,
                                          'title_role' => $experience->title_role,
+                                         'title_role_en' => $experience->title_role_en,
                                          'company_organization' => $experience->company_organization,
                                          'start_date' => $experience->start_date,
                                          'end_date' => $experience->end_date,
                                          'description' => $experience->description,
+                                         'description_en' => $experience->description_en,
                                          'type' => $experience->experienceType?->name ?? $experience->type ?? 'Lainnya',
                                          'type_color' => $experience->experienceType?->color ?? 'blue',
                                      ];
@@ -131,6 +137,41 @@ class PortfolioController extends Controller
         $achievements = Achievement::orderBy('date_received', 'desc')->get();
 
         return response()->json($achievements);
+    }
+
+    /**
+     * Display the primary profile / site settings.
+     */
+    public function profile()
+    {
+        $profile = ProfileSetting::query()->first();
+
+        if (! $profile) {
+            return response()->json([
+                'message' => 'Profile settings not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'id' => $profile->id,
+            'full_name' => $profile->full_name,
+            'brand_name' => $profile->brand_name,
+            'role_title' => $profile->role_title,
+            'role_title_en' => $profile->role_title_en,
+            'hero_headline' => $profile->hero_headline,
+            'hero_headline_en' => $profile->hero_headline_en,
+            'hero_description' => $profile->hero_description,
+            'hero_description_en' => $profile->hero_description_en,
+            'is_open_to_work' => (bool) $profile->is_open_to_work,
+            'open_to_work_text' => $profile->open_to_work_text,
+            'open_to_work_text_en' => $profile->open_to_work_text_en,
+            'specializations' => $profile->specializations ?? [],
+            'avatar_url' => $profile->avatar_url,
+            'cv_url' => $profile->cv_url,
+            'github_url' => $profile->github_url,
+            'linkedin_url' => $profile->linkedin_url,
+            'email' => $profile->email,
+        ]);
     }
 
     /**

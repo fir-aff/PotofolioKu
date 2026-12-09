@@ -20,6 +20,10 @@ class AchievementResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-trophy';
 
+    protected static ?string $navigationGroup = 'Portofolio';
+
+    protected static ?int $navigationSort = 4;
+
     public static function form(Form $form): Form
     {
         return $form
@@ -32,6 +36,18 @@ class AchievementResource extends Resource
                     ->maxLength(255),
                 DatePicker::make('date_received')
                     ->required(),
+                Section::make('Bahasa Inggris (Opsional)')
+                    ->description('Opsional: isi jika ingin menampilkan versi Bahasa Inggris. Jika dikosongkan, frontend otomatis fallback ke teks utama.')
+                    ->columns(2)
+                    ->collapsible()
+                    ->schema([
+                        TextInput::make('title_en')
+                            ->label('Judul Penghargaan / Sertifikat (EN)')
+                            ->maxLength(255),
+                        TextInput::make('issuer_en')
+                            ->label('Penerbit / Penyelenggara (EN)')
+                            ->maxLength(255),
+                    ]),
                 Section::make('Bukti Sertifikat / Penghargaan')
                     ->description('Opsional: upload file sertifikat (gambar/PDF) dan/atau tambahkan tautan kredensial eksternal.')
                     ->schema([

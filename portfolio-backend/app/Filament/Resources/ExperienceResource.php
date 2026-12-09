@@ -11,6 +11,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
@@ -23,7 +24,11 @@ class ExperienceResource extends Resource
 {
     protected static ?string $model = Experience::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-briefcase';
+
+    protected static ?string $navigationGroup = 'Portofolio';
+
+    protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {
@@ -65,6 +70,17 @@ class ExperienceResource extends Resource
             Textarea::make('description')
                 ->required()
                 ->columnSpanFull(),
+            Section::make('Bahasa Inggris (Opsional)')
+                ->description('Opsional: isi jika ingin menampilkan versi Bahasa Inggris. Jika dikosongkan, frontend otomatis fallback ke teks utama.')
+                ->collapsible()
+                ->schema([
+                    TextInput::make('title_role_en')
+                        ->label('Role / Jabatan (EN)')
+                        ->maxLength(255),
+                    Textarea::make('description_en')
+                        ->label('Deskripsi (EN)')
+                        ->columnSpanFull(),
+                ]),
         ]);
     }
 

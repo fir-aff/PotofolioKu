@@ -20,6 +20,10 @@ class ExperienceTypeResource extends Resource
 
     protected static ?string $navigationLabel = 'Experience Types';
 
+    protected static ?string $navigationGroup = 'Pengaturan & Master Data';
+
+    protected static ?int $navigationSort = 3;
+
     public static function form(Form $form): Form
     {
         return $form

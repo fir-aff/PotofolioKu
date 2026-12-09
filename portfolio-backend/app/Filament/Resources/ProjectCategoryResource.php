@@ -19,6 +19,10 @@ class ProjectCategoryResource extends Resource
 
     protected static ?string $navigationLabel = 'Project Categories';
 
+    protected static ?string $navigationGroup = 'Pengaturan & Master Data';
+
+    protected static ?int $navigationSort = 2;
+
     public static function form(Form $form): Form
     {
         return $form
