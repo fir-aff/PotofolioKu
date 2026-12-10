@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PortofolioKu — Modern Bento Portfolio & Headless CMS
 
-## Getting Started
+Personal portfolio website built with **Next.js 16 (App Router)**, **Sanity.io (Headless CMS + Embedded Sanity Studio)**, **Tailwind CSS v4**, and **Framer Motion**, deployed 100% serverless on Vercel.
 
-First, run the development server:
+🔗 **Live Demo:** [https://potofolio-ku.vercel.app](https://potofolio-ku.vercel.app)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## ✨ Key Features
+
+- **Bento Modern Grid Layout** — Responsive Bento-style home dashboard with smooth `framer-motion` animations.
+- **Full Bilingual (`ID` / `EN`)** — Instant Indonesian and English language switcher across UI copy and CMS content.
+- **Dark / Light Mode** — System-aware theme toggle with persistent preference.
+- **Embedded Sanity Studio (`/studio`)** — Manage profile settings, avatar, CV (PDF), projects (with Portable Text rich content), experiences, skills, and certifications directly from `/studio`.
+- **On-Demand ISR Revalidation (`/api/revalidate`)** — Supports Sanity webhooks for instant cache updates on publish (with 60s fallback revalidation).
+- **Dual-Notification Contact Form (`/api/contact`)** — Sends incoming contact messages in parallel to **Telegram Bot** and **Web3Forms (Email)**.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **Styling & Animation:** Tailwind CSS v4, Framer Motion
+- **CMS & Media:** Sanity.io (`sanity`, `next-sanity`, `@sanity/image-url`, `@portabletext/react`)
+- **Notifications:** Telegram Bot API, Web3Forms API
+- **Hosting:** Vercel
+
+---
+
+## 📁 Project Structure
+
+```text
+├── app/
+│   ├── (site)/              # Portfolio pages (Home, Projects, About, Contact)
+│   ├── studio/[[...tool]]/  # Embedded Sanity Studio (/studio)
+│   └── api/
+│       ├── contact/         # POST /api/contact (Telegram + Web3Forms)
+│       └── revalidate/      # POST /api/revalidate (Sanity webhook)
+├── components/              # Bento UI, ThemeProvider, LanguageProvider, Sections
+├── lib/                     # Types, i18n dictionary, URL helpers
+├── sanity/                  # Sanity env, client, image builder, GROQ queries & schemas
+└── sanity.config.ts         # Sanity Studio configuration
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🚀 Getting Started (Local Development)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Install dependencies:**
 
-## Learn More
+   ```bash
+   npm install --legacy-peer-deps
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Configure environment variables:**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Copy `.env.example` to `.env.local` and fill in your values:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```env
+   NEXT_PUBLIC_SANITY_PROJECT_ID=your_sanity_project_id
+   NEXT_PUBLIC_SANITY_DATASET=production
+   NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01
+   SANITY_REVALIDATE_SECRET=your_random_secret
 
-## Deploy on Vercel
+   TELEGRAM_BOT_TOKEN=your_telegram_bot_token
+   TELEGRAM_CHAT_ID=your_telegram_chat_id
+   WEB3FORMS_ACCESS_KEY=your_web3forms_access_key
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   NEXT_PUBLIC_CV_URL=/cv.pdf
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. **Configure Sanity CORS Origins:**
+
+   In [Sanity Manage](https://www.sanity.io/manage) → **API → CORS origins**, add `http://localhost:3000` (and your Vercel domain) with **Allow credentials** checked so `/studio` can authenticate and publish content.
+
+4. **Run the development server:**
+
+   ```bash
+   npm run dev
+   ```
+
+   - Portfolio: [http://localhost:3000](http://localhost:3000)
+   - Sanity Studio: [http://localhost:3000/studio](http://localhost:3000/studio)
+
+---
+
+## 📦 Build & Lint
+
+```bash
+npm run lint
+npm run build
+```
