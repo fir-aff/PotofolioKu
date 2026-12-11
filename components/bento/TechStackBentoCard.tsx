@@ -49,10 +49,11 @@ function SkillPill({ skill }: { skill: Skill }) {
 
 export default function TechStackBentoCard({ skills }: TechStackBentoCardProps) {
   const { t } = useLanguage();
-  const useMarquee = skills.length > 5;
-  const midpoint = Math.ceil(skills.length / 2);
-  const firstRow = skills.slice(0, midpoint);
-  const secondRow = skills.slice(midpoint);
+  const techSkills = skills.filter((skill) => skill.category !== "Soft Skill");
+  const useMarquee = techSkills.length > 5;
+  const midpoint = Math.ceil(techSkills.length / 2);
+  const firstRow = techSkills.slice(0, midpoint);
+  const secondRow = techSkills.slice(midpoint);
 
   return (
     <BentoCard reveal={false} className="h-full p-5 sm:p-6">
@@ -70,12 +71,12 @@ export default function TechStackBentoCard({ skills }: TechStackBentoCardProps) 
             href="/about"
             className="inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-200/80 bg-zinc-50/80 px-3 py-1 text-[11px] font-semibold text-zinc-600 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:border-indigo-500/40 dark:hover:text-indigo-400"
           >
-            {skills.length} {t.home.skillsCountSuffix}
+            {techSkills.length} {t.home.skillsCountSuffix}
             <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>
 
-        {skills.length === 0 ? (
+        {techSkills.length === 0 ? (
           <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-zinc-200 p-6 text-center dark:border-zinc-800">
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {t.home.noSkills}
@@ -98,7 +99,7 @@ export default function TechStackBentoCard({ skills }: TechStackBentoCardProps) 
           </div>
         ) : (
           <div className="flex flex-wrap gap-2.5">
-            {skills.map((skill) => (
+            {techSkills.map((skill) => (
               <SkillPill key={skill.id} skill={skill} />
             ))}
           </div>
