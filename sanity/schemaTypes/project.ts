@@ -27,11 +27,28 @@ export const projectType = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: "categories",
+      title: "Categories",
+      type: "array",
+      of: [{ type: "reference", to: [{ type: "projectCategory" }] }],
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const hasNewCategories = Array.isArray(value) && value.length > 0;
+          const hasLegacyCategory = Boolean(context.document?.category);
+          if (hasNewCategories || hasLegacyCategory) {
+            return true;
+          }
+          return "Pilih minimal 1 kategori.";
+        }),
+    }),
+    defineField({
       name: "category",
-      title: "Category",
+      title: "Category (Legacy)",
+      description:
+        "Deprecated: Field ini digantikan oleh Categories (multi-category). Tetap dipertahankan untuk kompatibilitas proyek lama.",
       type: "reference",
       to: [{ type: "projectCategory" }],
-      validation: (Rule) => Rule.required(),
+      hidden: ({ document }) => !document?.category,
     }),
     defineField({
       name: "short_description",
@@ -96,8 +113,16 @@ export const projectType = defineType({
   preview: {
     select: {
       title: "title",
-      subtitle: "category.name",
+      firstCategory: "categories.0.name",
+      legacyCategory: "category.name",
       media: "image",
+    },
+    prepare({ title, firstCategory, legacyCategory, media }) {
+      return {
+        title,
+        subtitle: firstCategory || legacyCategory || "Uncategorized",
+        media,
+      };
     },
   },
 });

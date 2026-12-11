@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { getProjectImageUrl, getStorageFileUrl } from "@/lib/api";
+import {
+  getProjectCategoriesList,
+  getProjectImageUrl,
+  getStorageFileUrl,
+} from "@/lib/api";
 import type {
   Achievement,
   Experience,
@@ -472,6 +476,7 @@ export default function FullBentoHome({
                     project.short_description_en,
                     lang
                   );
+                  const projectCategories = getProjectCategoriesList(project);
                   return (
                     <div
                       key={project.id}
@@ -495,9 +500,18 @@ export default function FullBentoHome({
                             </div>
                           )}
 
-                          <span className="absolute top-2 left-2 rounded-full border border-white/40 bg-zinc-950/70 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
-                            {project.category}
-                          </span>
+                          {projectCategories.length > 0 && (
+                            <div className="absolute top-2 left-2 right-2 flex flex-wrap gap-1.5">
+                              {projectCategories.map((cat) => (
+                                <span
+                                  key={cat}
+                                  className="rounded-full border border-white/40 bg-zinc-950/70 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md"
+                                >
+                                  {cat}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </Link>
 
                         <h3 className="line-clamp-1 text-sm font-bold text-zinc-900 transition-colors group-hover/proj:text-indigo-600 dark:text-white dark:group-hover/proj:text-indigo-400">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { getProjectImageUrl } from "@/lib/api";
+import { getProjectCategoriesList, getProjectImageUrl } from "@/lib/api";
 import type { Project, ProjectCategory } from "@/lib/types";
 import { useLanguage } from "@/components/LanguageProvider";
 import { pickLocalized } from "@/lib/i18n";
@@ -77,6 +77,7 @@ export default function ProjectsCatalogClient({
               project.short_description_en,
               lang
             );
+            const projectCategories = getProjectCategoriesList(project);
 
             return (
               <div
@@ -94,9 +95,18 @@ export default function ProjectsCatalogClient({
                       />
                     </div>
                   )}
-                  <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400">
-                    {project.category}
-                  </span>
+                  {projectCategories.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {projectCategories.map((cat) => (
+                        <span
+                          key={cat}
+                          className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400"
+                        >
+                          {cat}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-white group-hover:text-indigo-500 transition-colors">
                     <Link href={`/projects/${project.slug}`}>
                       <span className="absolute inset-0" />

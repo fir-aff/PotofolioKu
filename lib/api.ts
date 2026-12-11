@@ -1,3 +1,5 @@
+import type { Project } from "./types";
+
 export function getStorageUrl(path: string | null): string | null {
   if (!path) return null;
   if (
@@ -20,4 +22,16 @@ export function getStorageFileUrl(
 ): string | null {
   if (!path) return fallback;
   return getStorageUrl(path) ?? fallback;
+}
+
+/**
+ * Returns normalized category names for a project, falling back to legacy `category`.
+ */
+export function getProjectCategoriesList(
+  project: Pick<Project, "categories" | "category">
+): string[] {
+  if (Array.isArray(project.categories) && project.categories.length > 0) {
+    return project.categories.filter(Boolean);
+  }
+  return project.category ? [project.category] : [];
 }

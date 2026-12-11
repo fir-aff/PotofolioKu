@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
-import { getProjectImageUrl } from "@/lib/api";
+import { getProjectCategoriesList, getProjectImageUrl } from "@/lib/api";
 import type { Project } from "@/lib/types";
 import { BentoCard } from "@/components/bento/MotionPrimitives";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -136,10 +136,15 @@ export default function ProjectDetailClient({
 
       {/* Bento Header Card */}
       <BentoCard interactive={false} className="p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50/80 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-indigo-300">
-            {project.category}
-          </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {getProjectCategoriesList(project).map((cat) => (
+            <span
+              key={cat}
+              className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50/80 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-indigo-300"
+            >
+              {cat}
+            </span>
+          ))}
           {project.is_featured && (
             <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/60 bg-amber-400/90 px-3 py-1 text-xs font-bold text-zinc-950">
               {t.projectDetail.featured}

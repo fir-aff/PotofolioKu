@@ -26,7 +26,8 @@ export interface Project {
   title: string;
   title_en?: string | null;
   slug: string;
-  category: string;
+  categories: string[];
+  category?: string;
   short_description: string;
   short_description_en?: string | null;
   content: PortableTextBlock[] | string | null;

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { getProjectImageUrl } from "@/lib/api";
+import { getProjectCategoriesList, getProjectImageUrl } from "@/lib/api";
 import type { Project, ProjectCategory } from "@/lib/types";
 import { BentoCard, SectionHeader } from "@/components/bento/MotionPrimitives";
 
@@ -31,16 +31,18 @@ export default function ProjectsSection({
       if (cat.name) merged.add(cat.name);
     });
     projects.forEach((p) => {
-      if (p.category) merged.add(p.category);
+      getProjectCategoriesList(p).forEach((cat) => merged.add(cat));
     });
     return ["Semua", ...Array.from(merged)];
   }, [categories, projects]);
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === "Semua") return projects;
-    return projects.filter(
-      (project) =>
-        project.category?.toLowerCase() === activeCategory.toLowerCase()
+    const target = activeCategory.toLowerCase();
+    return projects.filter((project) =>
+      getProjectCategoriesList(project).some(
+        (cat) => cat.toLowerCase() === target
+      )
     );
   }, [projects, activeCategory]);
 
@@ -155,10 +157,15 @@ export default function ProjectsSection({
                         </Link>
 
                         {/* Category & Title */}
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50/80 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-indigo-300">
-                            {project.category}
-                          </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {getProjectCategoriesList(project).map((cat) => (
+                            <span
+                              key={cat}
+                              className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50/80 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-indigo-300"
+                            >
+                              {cat}
+                            </span>
+                          ))}
                         </div>
 
                         <h3 className="mt-3 text-lg font-bold text-zinc-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">

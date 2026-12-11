@@ -29,12 +29,17 @@ const PROFILE_QUERY = `*[_type == "profileSetting"][0]{
   email
 }`;
 
-const PROJECTS_QUERY = `*[_type == "project"] | order(is_featured desc, _createdAt desc){
+const PROJECT_FIELDS = `{
   "id": _id,
   title,
   title_en,
   "slug": slug.current,
-  "category": coalesce(category->name, "Project"),
+  "categories": select(
+    count(categories) > 0 => categories[]->name,
+    defined(category->name) => [category->name],
+    []
+  ),
+  "category": coalesce(categories[0]->name, category->name, ""),
   short_description,
   short_description_en,
   content,
@@ -45,37 +50,11 @@ const PROJECTS_QUERY = `*[_type == "project"] | order(is_featured desc, _created
   "is_featured": coalesce(is_featured, false)
 }`;
 
-const PROJECTS_BY_CATEGORY_QUERY = `*[_type == "project" && category->name == $category] | order(is_featured desc, _createdAt desc){
-  "id": _id,
-  title,
-  title_en,
-  "slug": slug.current,
-  "category": coalesce(category->name, "Project"),
-  short_description,
-  short_description_en,
-  content,
-  content_en,
-  "image_url": image.asset->url,
-  github_url,
-  live_url,
-  "is_featured": coalesce(is_featured, false)
-}`;
+const PROJECTS_QUERY = `*[_type == "project"] | order(is_featured desc, _createdAt desc)${PROJECT_FIELDS}`;
 
-const PROJECT_BY_SLUG_QUERY = `*[_type == "project" && slug.current == $slug][0]{
-  "id": _id,
-  title,
-  title_en,
-  "slug": slug.current,
-  "category": coalesce(category->name, "Project"),
-  short_description,
-  short_description_en,
-  content,
-  content_en,
-  "image_url": image.asset->url,
-  github_url,
-  live_url,
-  "is_featured": coalesce(is_featured, false)
-}`;
+const PROJECTS_BY_CATEGORY_QUERY = `*[_type == "project" && ($category in categories[]->name || category->name == $category)] | order(is_featured desc, _createdAt desc)${PROJECT_FIELDS}`;
+
+const PROJECT_BY_SLUG_QUERY = `*[_type == "project" && slug.current == $slug][0]${PROJECT_FIELDS}`;
 
 const PROJECT_CATEGORIES_QUERY = `*[_type == "projectCategory"] | order(name asc){
   "id": _id,
